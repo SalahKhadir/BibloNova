@@ -1,8 +1,8 @@
 package com.biblonova.backend.controller;
 
-import com.biblonova.backend.dto.AuthResponse;
-import com.biblonova.backend.dto.LoginRequest;
-import com.biblonova.backend.dto.RegisterRequest;
+import com.biblonova.backend.dto.request.LoginRequest;
+import com.biblonova.backend.dto.request.RegisterRequest;
+import com.biblonova.backend.dto.response.AuthResponse;
 import com.biblonova.backend.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -30,4 +30,3 @@ public class AuthController {
         return ResponseEntity.ok(authService.login(request));
     }
 }
-

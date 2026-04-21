@@ -1,8 +1,8 @@
 package com.biblonova.backend.service;
 
-import com.biblonova.backend.dto.AuthResponse;
-import com.biblonova.backend.dto.LoginRequest;
-import com.biblonova.backend.dto.RegisterRequest;
+import com.biblonova.backend.dto.request.LoginRequest;
+import com.biblonova.backend.dto.request.RegisterRequest;
+import com.biblonova.backend.dto.response.AuthResponse;
 import com.biblonova.backend.entity.Role;
 import com.biblonova.backend.entity.User;
 import com.biblonova.backend.repository.UserRepository;
@@ -77,4 +77,3 @@ public class AuthService {
                 .build();
     }
 }
-
