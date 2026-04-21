@@ -51,7 +51,7 @@ services:
     container_name: biblonova-frontend
     restart: unless-stopped
     ports:
-      - "3000:80"
+      - "5173:80"
     depends_on:
       - backend
     networks:
