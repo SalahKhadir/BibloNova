@@ -73,6 +73,10 @@ public class User implements UserDetails {
         return email; // Use email as principal username for Spring Security
     }
 
+    public String getProfileUsername() {
+        return username;
+    }
+
     @Override
     public boolean isAccountNonExpired() {
         return true;
