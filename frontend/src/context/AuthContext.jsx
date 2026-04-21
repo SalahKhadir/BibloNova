@@ -46,7 +46,7 @@ export const AuthProvider = ({ children }) => {
       if (userData.role === 'ADMIN') {
         navigate('/admin');
       } else {
-        navigate('/collection'); // or /dashboard according to updated structure
+        navigate('/dashboard');
       }
       return { success: true };
     } catch (error) {
@@ -62,7 +62,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('token', newUser.token);
         localStorage.setItem('user', JSON.stringify(newUser));
         setUser(newUser);
-        navigate(newUser.role === 'ADMIN' ? '/admin' : '/collection');
+        navigate(newUser.role === 'ADMIN' ? '/admin' : '/dashboard');
       } else {
         navigate('/login');
       }

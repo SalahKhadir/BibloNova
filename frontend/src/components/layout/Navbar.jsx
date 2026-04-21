@@ -1,5 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import logo from '../../assets/BibloNova_LogoNOBG.png';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
@@ -17,8 +18,9 @@ const Navbar = () => {
           <div className="flex-shrink-0 flex items-center">
             <Link 
               to={user?.role === 'ADMIN' ? '/admin' : user?.role === 'USER' ? '/collection' : '/'} 
-              className="text-xl font-bold tracking-tight text-white hover:text-brand-stone transition-colors"
+              className="flex items-center text-xl font-bold tracking-tight text-white hover:text-brand-stone transition-colors"
             >
+              <img src={logo} alt="BibloNova Logo" className="h-8 w-auto mr-2 object-contain" />
               BibloNova
             </Link>
           </div>
