@@ -1,11 +1,13 @@
 FROM node:24-alpine AS build
 WORKDIR /app
 
+ARG VITE_MODE=docker
+
 COPY package*.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build
+RUN npm run build -- --mode $VITE_MODE
 
 FROM nginx:alpine
 RUN rm /etc/nginx/conf.d/default.conf
