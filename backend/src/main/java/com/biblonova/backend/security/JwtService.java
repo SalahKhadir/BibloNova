@@ -3,12 +3,14 @@ package com.biblonova.backend.security;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.io.DecodingException;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -78,7 +80,26 @@ public class JwtService {
     }
 
     private SecretKey getSignInKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(jwtProperties.getSecretKey());
-        return Keys.hmacShaKeyFor(keyBytes);
+        byte[] keyBytes = decodeKeyBytes(jwtProperties.getSecretKey());
+        try {
+            return Keys.hmacShaKeyFor(keyBytes);
+        } catch (Exception ex) {
+            throw new IllegalStateException(
+                    "Invalid JWT secret key. Use at least 32 bytes (recommended: openssl rand -base64 64).",
+                    ex
+            );
+        }
+    }
+
+    private byte[] decodeKeyBytes(String secret) {
+        try {
+            return Decoders.BASE64.decode(secret);
+        } catch (DecodingException ex) {
+            try {
+                return Decoders.BASE64URL.decode(secret);
+            } catch (DecodingException ignored) {
+                return secret.getBytes(StandardCharsets.UTF_8);
+            }
+        }
     }
 }
