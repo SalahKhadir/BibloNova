@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Home from '../pages/Home';
 import Auth from '../pages/Auth';
 import UserHome from '../pages/user/UserHome';
+import BookDetails from '../pages/user/BookDetails';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import BookManagement from '../pages/admin/BookManagement';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
@@ -20,6 +21,14 @@ const AppRoutes = () => {
         element={
           <ProtectedRoute allowedRoles={['USER']}>
             <UserHome />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/collection/:id" 
+        element={
+          <ProtectedRoute allowedRoles={['USER']}>
+            <BookDetails />
           </ProtectedRoute>
         } 
       />

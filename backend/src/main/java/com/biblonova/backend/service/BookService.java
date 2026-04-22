@@ -1,9 +1,13 @@
 package com.biblonova.backend.service;
 
 import com.biblonova.backend.dto.request.BookRequest;
+import com.biblonova.backend.dto.response.AuthorResponseDTO;
+import com.biblonova.backend.dto.response.BookResponseDTO;
+import com.biblonova.backend.dto.response.CategoryResponseDTO;
 import com.biblonova.backend.entity.Author;
 import com.biblonova.backend.entity.Book;
 import com.biblonova.backend.entity.Category;
+import com.biblonova.backend.exception.ResourceNotFoundException;
 import com.biblonova.backend.repository.AuthorRepository;
 import com.biblonova.backend.repository.BookRepository;
 import com.biblonova.backend.repository.CategoryRepository;
@@ -62,9 +66,31 @@ public class BookService {
         return bookRepository.findAll(pageable);
     }
 
+    public BookResponseDTO getBookById(UUID id) {
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Book not found with id: " + id));
+
+        return BookResponseDTO.builder()
+                .id(book.getId())
+                .title(book.getTitle())
+                .description(book.getDescription())
+                .isbn(book.getIsbn())
+                .publicationDate(book.getPublicationDate())
+                .pdfUrl(book.getPdfUrl())
+                .coverImageUrl(book.getCoverImageUrl())
+                .authors(book.getAuthors().stream()
+                        .map(author -> new AuthorResponseDTO(author.getId(), author.getFullName()))
+                        .toList())
+                .categories(book.getCategories().stream()
+                        .map(category -> new CategoryResponseDTO(category.getId(), category.getName()))
+                        .toList())
+                .build();
+    }
+
     @Transactional
     public Book updateBook(UUID id, BookRequest request, MultipartFile pdfFile, MultipartFile coverImage) throws IOException {
-        Book book = bookRepository.findById(id).orElseThrow(() -> new RuntimeException("Book not found"));
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Book not found with id: " + id));
 
         book.setTitle(request.getTitle());
         book.setDescription(request.getDescription());
@@ -99,4 +125,3 @@ public class BookService {
         bookRepository.deleteById(id);
     }
 }
-

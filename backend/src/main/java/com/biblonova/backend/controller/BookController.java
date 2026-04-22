@@ -1,6 +1,7 @@
 package com.biblonova.backend.controller;
 
 import com.biblonova.backend.dto.request.BookRequest;
+import com.biblonova.backend.dto.response.BookResponseDTO;
 import com.biblonova.backend.entity.Book;
 import com.biblonova.backend.service.BookService;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,11 @@ public class BookController {
             @RequestParam(defaultValue = "10") int size) {
         Page<Book> books = bookService.getAllBooks(PageRequest.of(page, size));
         return ResponseEntity.ok(books);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<BookResponseDTO> getBookById(@PathVariable UUID id) {
+        return ResponseEntity.ok(bookService.getBookById(id));
     }
 
     @PutMapping(value = "/{id}", consumes = {"multipart/form-data"})
