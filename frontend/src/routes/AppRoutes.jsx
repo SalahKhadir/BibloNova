@@ -3,6 +3,7 @@ import Home from '../pages/Home';
 import Auth from '../pages/Auth';
 import UserHome from '../pages/user/UserHome';
 import AdminDashboard from '../pages/admin/AdminDashboard';
+import BookManagement from '../pages/admin/BookManagement';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 
 const AppRoutes = () => {
@@ -40,6 +41,14 @@ const AppRoutes = () => {
       />
 
       {/* Protected Routes for ADMIN */}
+      <Route 
+        path="/admin/books" 
+        element={
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <BookManagement />
+          </ProtectedRoute>
+        } 
+      />
       <Route 
         path="/admin/*" 
         element={

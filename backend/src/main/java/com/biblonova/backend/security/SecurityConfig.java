@@ -27,8 +27,8 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(req ->
-                        req.requestMatchers("/api/auth/**")
-                                .permitAll()
+                        req.requestMatchers("/api/auth/**").permitAll()
+                                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/books/**").permitAll()
                                 .anyRequest()
                                 .authenticated()
                 )
@@ -39,4 +39,3 @@ public class SecurityConfig {
         return http.build();
     }
 }
-
