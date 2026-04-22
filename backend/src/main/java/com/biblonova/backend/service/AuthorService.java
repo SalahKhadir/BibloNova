@@ -1,5 +1,6 @@
 package com.biblonova.backend.service;
 
+import com.biblonova.backend.dto.request.AuthorRequestDTO;
 import com.biblonova.backend.dto.response.AuthorResponseDTO;
 import com.biblonova.backend.entity.Author;
 import com.biblonova.backend.repository.AuthorRepository;
@@ -14,10 +15,19 @@ import java.util.stream.Collectors;
 public class AuthorService {
     private final AuthorRepository authorRepository;
 
+    public AuthorResponseDTO saveAuthor(AuthorRequestDTO request) {
+        Author author = Author.builder()
+                .fullName(request.getFullName())
+                .bio(request.getBio())
+                .build();
+
+        Author savedAuthor = authorRepository.save(author);
+        return new AuthorResponseDTO(savedAuthor.getId(), savedAuthor.getFullName());
+    }
+
     public List<AuthorResponseDTO> getAllAuthors() {
         return authorRepository.findAll().stream()
                 .map(author -> new AuthorResponseDTO(author.getId(), author.getFullName()))
                 .collect(Collectors.toList());
     }
 }
-

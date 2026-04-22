@@ -1,5 +1,5 @@
 import React from 'react';
-import { FiX } from 'react-icons/fi';
+import { FiX, FiPlus } from 'react-icons/fi';
 
 const AddBookModal = ({
   isOpen,
@@ -9,15 +9,20 @@ const AddBookModal = ({
   handleInputChange,
   handleFileChange,
   uploading,
+  onOpenAddAuthor,
   authorDropdownOpen,
   setAuthorDropdownOpen,
   authorSearchTerm,
   setAuthorSearchTerm,
   filteredAuthors,
+  allAuthors,
   toggleAuthorSelection,
   categoryDropdownOpen,
   setCategoryDropdownOpen,
+  categorySearchTerm,
+  setCategorySearchTerm,
   availableCategories,
+  allCategories,
   toggleCategorySelection,
 }) => {
   if (!isOpen) return null;
@@ -80,16 +85,25 @@ const AddBookModal = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-brand-stone/80">Authors</label>
+              <div className="flex items-center justify-between">
+                <label className="text-sm font-medium text-brand-stone/80">Authors</label>
+                <button
+                  type="button"
+                  onClick={onOpenAddAuthor}
+                  className="flex items-center gap-1 text-xs text-[#660810] hover:text-white border border-[#660810]/40 hover:border-[#660810] hover:bg-[#660810]/20 px-2.5 py-1 rounded-lg transition-all"
+                >
+                  <FiPlus className="w-3 h-3" /> New Author
+                </button>
+              </div>
               <div className="relative">
                 <div 
                   className="w-full bg-black/40 border border-brand-deep-red/30 rounded-xl px-4 py-3 min-h-[54px] text-white cursor-pointer flex justify-between items-center hover:border-brand-deep-red transition-colors"
                   onClick={() => setAuthorDropdownOpen(!authorDropdownOpen)}
                 >
                   <div className="flex flex-wrap gap-2 flex-1">
-                    {formData.authors.length > 0 ? (
-                      formData.authors.map(id => {
-                        const author = filteredAuthors.find(a => a.id === id) || {};
+                    {formData.authorIds.length > 0 ? (
+                      formData.authorIds.map(id => {
+                        const author = allAuthors.find(a => a.id === id) || {};
                         return (
                           <span key={id} className="px-2 py-1 bg-brand-deep-red/20 rounded text-xs">
                             {author.fullName ?? author.name ?? 'Unknown'}
@@ -122,7 +136,7 @@ const AddBookModal = ({
                             <input 
                               type="checkbox" 
                               className="mr-3 w-4 h-4 accent-brand-deep-red bg-black border border-brand-deep-red/30 rounded"
-                              checked={formData.authors.includes(author.id)}
+                              checked={formData.authorIds.includes(author.id)}
                               onChange={() => toggleAuthorSelection(author.id)}
                             />
                             {author.fullName ?? author.name}
@@ -145,9 +159,9 @@ const AddBookModal = ({
                   onClick={() => setCategoryDropdownOpen(!categoryDropdownOpen)}
                 >
                   <div className="flex flex-wrap gap-2 flex-1">
-                    {formData.categories.length > 0 ? (
-                      formData.categories.map(id => {
-                        const category = availableCategories.find(c => c.id === id) || { name: 'Unknown' };
+                    {formData.categoryIds.length > 0 ? (
+                      formData.categoryIds.map(id => {
+                        const category = allCategories.find(c => c.id === id) || { name: 'Unknown' };
                         return (
                           <span key={id} className="px-2 py-1 bg-brand-deep-red/20 rounded text-xs">
                             {category.name}
@@ -162,18 +176,34 @@ const AddBookModal = ({
                 </div>
 
                 {categoryDropdownOpen && (
-                  <div className="absolute z-10 w-full mt-2 bg-[#1a0505] border border-brand-deep-red/50 rounded-xl shadow-xl max-h-48 overflow-y-auto">
-                    {availableCategories.map(category => (
-                      <label key={category.id} className="flex items-center px-4 py-3 hover:bg-white/5 cursor-pointer text-white">
-                        <input 
-                          type="checkbox" 
-                          className="mr-3 w-4 h-4 accent-brand-deep-red bg-black border border-brand-deep-red/30 rounded"
-                          checked={formData.categories.includes(category.id)}
-                          onChange={() => toggleCategorySelection(category.id)}
-                        />
-                        {category.name}
-                      </label>
-                    ))}
+                  <div className="absolute z-10 w-full mt-2 bg-[#1a0505] border border-brand-deep-red/50 rounded-xl shadow-xl flex flex-col max-h-64">
+                    <div className="p-3 border-b border-brand-deep-red/30">
+                      <input
+                        type="text"
+                        placeholder="Search categories..."
+                        value={categorySearchTerm}
+                        onChange={(e) => setCategorySearchTerm(e.target.value)}
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-full bg-black border border-brand-deep-red/30 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-deep-red"
+                      />
+                    </div>
+                    <div className="overflow-y-auto flex-1">
+                      {availableCategories.length > 0 ? (
+                        availableCategories.map(category => (
+                          <label key={category.id} className="flex items-center px-4 py-3 hover:bg-white/5 cursor-pointer text-white">
+                            <input
+                              type="checkbox"
+                              className="mr-3 w-4 h-4 accent-brand-deep-red bg-black border border-brand-deep-red/30 rounded"
+                              checked={formData.categoryIds.includes(category.id)}
+                              onChange={() => toggleCategorySelection(category.id)}
+                            />
+                            {category.name}
+                          </label>
+                        ))
+                      ) : (
+                        <div className="px-4 py-3 text-brand-stone/60 text-sm text-center">No categories found</div>
+                      )}
+                    </div>
                   </div>
                 )}
               </div>

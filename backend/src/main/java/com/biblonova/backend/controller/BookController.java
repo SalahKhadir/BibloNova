@@ -1,12 +1,14 @@
 package com.biblonova.backend.controller;
 
 import com.biblonova.backend.dto.request.BookRequest;
+import com.biblonova.backend.dto.request.BookRequestDto;
 import com.biblonova.backend.dto.response.BookResponseDTO;
 import com.biblonova.backend.entity.Book;
 import com.biblonova.backend.service.BookService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.MediaType;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,13 +24,21 @@ public class BookController {
 
     private final BookService bookService;
 
-    @PostMapping(consumes = {"multipart/form-data"})
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Book> createBook(
-            @ModelAttribute BookRequest request,
-            @RequestPart(value = "pdfFile", required = false) MultipartFile pdfFile,
-            @RequestPart(value = "coverImage", required = false) MultipartFile coverImage) {
+            @RequestPart("book") BookRequestDto book,
+            @RequestPart("coverImage") MultipartFile coverImage,
+            @RequestPart("pdfFile") MultipartFile pdfFile) {
         try {
+            BookRequest request = BookRequest.builder()
+                    .title(book.getTitle())
+                    .description(book.getDescription())
+                    .isbn(book.getIsbn())
+                    .publicationDate(book.getPublicationDate())
+                    .authorIds(book.getAuthorIds())
+                    .categoryIds(book.getCategoryIds())
+                    .build();
             Book savedBook = bookService.createBook(request, pdfFile, coverImage);
             return ResponseEntity.status(HttpStatus.CREATED).body(savedBook);
         } catch (Exception e) {

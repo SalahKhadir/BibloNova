@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import Navbar from '../../components/layout/Navbar';
 import BookTable from '../../components/admin/BookTable';
 import AddBookModal from '../../components/admin/AddBookModal';
+import AddAuthorModal from '../../components/admin/AddAuthorModal';
 import api from '../../utils/api';
 
 const BookManagement = () => {
@@ -12,6 +13,7 @@ const BookManagement = () => {
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [isAddAuthorOpen, setIsAddAuthorOpen] = useState(false);
 
   const { user } = useAuth();
 
@@ -20,8 +22,8 @@ const BookManagement = () => {
     description: '',
     isbn: '',
     publicationDate: '',
-    authors: [],
-    categories: []
+    authorIds: [],
+    categoryIds: []
   });
   
   const [files, setFiles] = useState({
@@ -64,20 +66,21 @@ const BookManagement = () => {
     setUploading(true);
 
     try {
+      const bookMetadata = {
+        title: formData.title,
+        description: formData.description,
+        isbn: formData.isbn,
+        publicationDate: formData.publicationDate,
+        authorIds: formData.authorIds,
+        categoryIds: formData.categoryIds,
+      };
+
       const data = new FormData();
-      Object.keys(formData).forEach(key => {
-        if (Array.isArray(formData[key])) {
-          data.append(key, JSON.stringify(formData[key]));
-        } else {
-          data.append(key, formData[key]);
-        }
-      });
+      data.append('book', new Blob([JSON.stringify(bookMetadata)], { type: 'application/json' }));
       if (files.cover) data.append('coverImage', files.cover);
       if (files.pdf) data.append('pdfFile', files.pdf);
 
-      await api.post('/books', data, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
+      await api.post('/books', data);
       
       toast.success('Book created successfully');
       fetchBooks();
@@ -88,6 +91,14 @@ const BookManagement = () => {
     } finally {
       setUploading(false);
     }
+  };
+
+  const handleAuthorCreated = async ({ fullName, bio }) => {
+    const res = await api.post('/authors', { fullName, bio });
+    const newAuthor = res.data;
+    setAvailableAuthors(prev => [...prev, newAuthor]);
+    setFormData(prev => ({ ...prev, authorIds: [...prev.authorIds, newAuthor.id] }));
+    toast.success(`Author "${newAuthor.fullName}" added and selected`);
   };
 
   const handleDelete = async (id) => {
@@ -108,8 +119,8 @@ const BookManagement = () => {
       description: '',
       isbn: '',
       publicationDate: '',
-      authors: [],
-      categories: []
+      authorIds: [],
+      categoryIds: []
     });
     setFiles({ cover: null, pdf: null });
   };
@@ -118,26 +129,31 @@ const BookManagement = () => {
   const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
 
   const [authorSearchTerm, setAuthorSearchTerm] = useState('');
+  const [categorySearchTerm, setCategorySearchTerm] = useState('');
 
   const filteredAuthors = availableAuthors.filter(a =>
     (a.fullName ?? a.name ?? '').toLowerCase().includes(authorSearchTerm.toLowerCase())
   );
 
+  const filteredCategories = availableCategories.filter(c =>
+    c.name.toLowerCase().includes(categorySearchTerm.toLowerCase())
+  );
+
   const toggleAuthorSelection = (id) => {
     setFormData(prev => ({
       ...prev,
-      authors: prev.authors.includes(id) 
-        ? prev.authors.filter(aId => aId !== id)
-        : [...prev.authors, id]
+      authorIds: prev.authorIds.includes(id)
+        ? prev.authorIds.filter(aId => aId !== id)
+        : [...prev.authorIds, id]
     }));
   };
 
   const toggleCategorySelection = (id) => {
     setFormData(prev => ({
       ...prev,
-      categories: prev.categories.includes(id)
-        ? prev.categories.filter(cId => cId !== id)
-        : [...prev.categories, id]
+      categoryIds: prev.categoryIds.includes(id)
+        ? prev.categoryIds.filter(cId => cId !== id)
+        : [...prev.categoryIds, id]
     }));
   };
 
@@ -181,16 +197,27 @@ const BookManagement = () => {
         handleInputChange={handleInputChange}
         handleFileChange={handleFileChange}
         uploading={uploading}
+        onOpenAddAuthor={() => setIsAddAuthorOpen(true)}
         authorDropdownOpen={authorDropdownOpen}
         setAuthorDropdownOpen={setAuthorDropdownOpen}
         authorSearchTerm={authorSearchTerm}
         setAuthorSearchTerm={setAuthorSearchTerm}
         filteredAuthors={filteredAuthors}
+        allAuthors={availableAuthors}
         toggleAuthorSelection={toggleAuthorSelection}
         categoryDropdownOpen={categoryDropdownOpen}
         setCategoryDropdownOpen={setCategoryDropdownOpen}
-        availableCategories={availableCategories}
+        categorySearchTerm={categorySearchTerm}
+        setCategorySearchTerm={setCategorySearchTerm}
+        availableCategories={filteredCategories}
+        allCategories={availableCategories}
         toggleCategorySelection={toggleCategorySelection}
+      />
+
+      <AddAuthorModal
+        isOpen={isAddAuthorOpen}
+        onClose={() => setIsAddAuthorOpen(false)}
+        onAuthorCreated={handleAuthorCreated}
       />
     </div>
   );

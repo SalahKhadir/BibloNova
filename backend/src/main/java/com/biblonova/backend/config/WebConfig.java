@@ -19,7 +19,7 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addMapping("/**")
                 .allowedOrigins("http://localhost:5173")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                .allowedHeaders("Authorization", "Content-Type", "Accept", "Range")
+                .allowedHeaders("Authorization", "Content-Type", "X-Requested-With")
                 .exposedHeaders("Accept-Ranges", "Content-Range", "Content-Length")
                 .allowCredentials(true);
     }
