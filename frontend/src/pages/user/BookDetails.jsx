@@ -31,7 +31,7 @@ const BookDetails = () => {
   const coverUrl = book ? getFileUrl(book.coverImageUrl || book.coverUrl) : null;
   const authors = book
     ? (Array.isArray(book.authors)
-        ? book.authors.map(a => (typeof a === 'object' ? a.fullName : a)).join(', ')
+        ? book.authors.map(a => (typeof a === 'object' ? (a.name ?? a.fullName) : a)).join(', ')
         : book.authors || 'Unknown Author')
     : '';
 

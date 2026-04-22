@@ -57,7 +57,7 @@ const BookTable = ({ books, loading, onDelete }) => {
                   <td className="px-6 py-4 font-medium text-white">{book.title}</td>
                   <td className="px-6 py-4 text-sm text-brand-stone/80">{book.isbn}</td>
                   <td className="px-6 py-4 text-sm text-brand-stone/80">
-                    {Array.isArray(book.authors) ? book.authors.map(a => typeof a === 'object' ? a.fullName : a).join(', ') : book.authors}
+                    {Array.isArray(book.authors) ? book.authors.map(a => typeof a === 'object' ? (a.name ?? a.fullName) : a).join(', ') : book.authors}
                   </td>
                   <td className="px-6 py-4 text-sm">
                     <div className="flex flex-wrap gap-1">
