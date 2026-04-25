@@ -41,7 +41,8 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private String password;
 
-    private String profilePictureUrl;
+    @Builder.Default
+    private String profilePictureUrl = "uploads/profiles/DefaultAvatar.png";
 
     @Column(columnDefinition = "TEXT")
     private String bio;
@@ -97,4 +98,3 @@ public class User implements UserDetails {
         return true;
     }
 }
-

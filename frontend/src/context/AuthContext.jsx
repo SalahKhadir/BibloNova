@@ -46,7 +46,7 @@ export const AuthProvider = ({ children }) => {
       if (userData.role === 'ADMIN') {
         navigate('/admin');
       } else {
-        navigate('/dashboard');
+        navigate('/collection');
       }
       return { success: true };
     } catch (error) {
@@ -72,6 +72,12 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const updateUser = (newData) => {
+    const updated = { ...user, ...newData };
+    localStorage.setItem('user', JSON.stringify(updated));
+    setUser(updated);
+  };
+
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
@@ -80,7 +86,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, api }}>
+    <AuthContext.Provider value={{ user, setUser, updateUser, loading, login, register, logout, api }}>
       {!loading && children}
     </AuthContext.Provider>
   );

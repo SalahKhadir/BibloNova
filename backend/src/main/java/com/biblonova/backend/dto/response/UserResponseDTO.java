@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
@@ -21,4 +22,5 @@ public class UserResponseDTO {
     private String bio;
     private String profilePictureUrl;
     private Role role;
+    private LocalDateTime createdAt;
 }

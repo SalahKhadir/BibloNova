@@ -12,10 +12,13 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
+
+    private static final String DEFAULT_PROFILE_PICTURE_URL = "uploads/profiles/DefaultAvatar.png";
 
     private final UserRepository repository;
     private final PasswordEncoder passwordEncoder;
@@ -30,13 +33,17 @@ public class AuthService {
             throw new IllegalArgumentException("Username already in use");
         }
 
+        String profilePictureUrl = StringUtils.hasText(request.getProfilePictureUrl())
+                ? request.getProfilePictureUrl()
+                : DEFAULT_PROFILE_PICTURE_URL;
+
         var user = User.builder()
                 .firstName(request.getFirstName())
                 .lastName(request.getLastName())
                 .username(request.getUsername())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .profilePictureUrl(request.getProfilePictureUrl())
+                .profilePictureUrl(profilePictureUrl)
                 .bio(request.getBio())
                 .role(Role.USER) // Default role
                 .build();
@@ -51,6 +58,7 @@ public class AuthService {
                 .email(savedUser.getEmail())
                 .firstName(savedUser.getFirstName())
                 .lastName(savedUser.getLastName())
+                .profilePictureUrl(savedUser.getProfilePictureUrl())
                 .role(savedUser.getRole())
                 .build();
     }
@@ -73,6 +81,7 @@ public class AuthService {
                 .email(user.getEmail())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
+                .profilePictureUrl(user.getProfilePictureUrl())
                 .role(user.getRole())
                 .build();
     }

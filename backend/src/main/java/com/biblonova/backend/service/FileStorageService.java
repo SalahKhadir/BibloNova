@@ -14,6 +14,10 @@ import java.util.UUID;
 public class FileStorageService {
     private final String uploadDir = "uploads";
 
+    public String saveFile(MultipartFile file, String subFolder) throws IOException {
+        return storeFile(file, subFolder);
+    }
+
     public String storeFile(MultipartFile file, String subFolder) throws IOException {
         if (file == null || file.isEmpty()) {
             return null;
@@ -40,4 +44,3 @@ public class FileStorageService {
         return targetLocation.toString().replace("\\", "/");
     }
 }
-

@@ -3,8 +3,10 @@ import Home from '../pages/Home';
 import Auth from '../pages/Auth';
 import UserHome from '../pages/user/UserHome';
 import BookDetails from '../pages/user/BookDetails';
+import Profile from '../pages/user/Profile';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import BookManagement from '../pages/admin/BookManagement';
+import UserManagement from '../pages/admin/UserManagement';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 
 const AppRoutes = () => {
@@ -44,12 +46,20 @@ const AppRoutes = () => {
         path="/profile" 
         element={
           <ProtectedRoute allowedRoles={['USER']}>
-            <UserHome />
+            <Profile />
           </ProtectedRoute>
         } 
       />
 
       {/* Protected Routes for ADMIN */}
+      <Route 
+        path="/admin/users" 
+        element={
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <UserManagement />
+          </ProtectedRoute>
+        } 
+      />
       <Route 
         path="/admin/books" 
         element={

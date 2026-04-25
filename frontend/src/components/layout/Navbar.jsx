@@ -1,15 +1,15 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { API_BASE_URL } from '../../utils/api';
 import logo from '../../assets/BibloNova_LogoNOBG.png';
 
 const Navbar = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
-    navigate('/');
-  };
+  const imageUrl = `${API_BASE_URL}/${user?.profilePictureUrl}`;
+
+  const handleLogout = () => logout();
 
   return (
     <nav className="fixed top-0 w-full z-50 bg-[#000000]/70 backdrop-blur-md border-b border-white/5 transition-all duration-300">
@@ -71,22 +71,26 @@ const Navbar = () => {
 
           <div className="flex items-center space-x-4">
             {user ? (
-              <div className="flex items-center space-x-4">
-                <div className="flex items-center space-x-2">
-                  <div className="w-8 h-8 rounded-full bg-brand-deep-red flex items-center justify-center text-white font-bold overflow-hidden border border-brand-grey-orange/30">
-                    {user.profilePictureUrl ? (
-                      <img src={user.profilePictureUrl} alt={user.username} className="w-full h-full object-cover" />
-                    ) : (
-                      <span>{user.username?.charAt(0).toUpperCase()}</span>
-                    )}
+              <div className="flex items-center space-x-3">
+                {/* Avatar — navigates to profile */}
+                <button
+                  onClick={() => navigate('/profile')}
+                  className="flex items-center gap-2 focus:outline-none"
+                >
+                  <div className="w-8 h-8 rounded-full bg-brand-deep-red flex items-center justify-center text-white font-bold overflow-hidden border border-brand-grey-orange/30 hover:ring-2 hover:ring-[#660810]/60 transition-all">
+                    <img src={imageUrl} alt={user.username} className="w-full h-full object-cover"
+                      onError={e => { e.target.onerror = null; e.target.style.display = 'none'; }}
+                    />
                   </div>
                   <span className="text-sm font-medium text-brand-stone hidden sm:block">
                     {user.username}
                   </span>
-                </div>
+                </button>
+
+                {/* Standalone Logout */}
                 <button
                   onClick={handleLogout}
-                  className="bg-brand-dark-red hover:bg-[#3d0b0b] text-white px-4 py-2 rounded-full text-sm font-medium transition-all border border-brand-grey-orange/20"
+                  className="bg-brand-dark-red hover:bg-[#3d0b0b] text-white px-4 py-2 rounded-full text-sm font-medium transition-all border border-brand-grey-orange/20 active:scale-95"
                 >
                   Logout
                 </button>
