@@ -62,8 +62,8 @@ const Navbar = () => {
                 <Link to="/admin/books" className="text-sm font-medium text-brand-stone/80 hover:text-white transition-colors duration-200">
                   Book Management
                 </Link>
-                <Link to="/admin/analytics" className="text-sm font-medium text-brand-stone/80 hover:text-white transition-colors duration-200">
-                  Analytics
+                <Link to="/admin/ai-settings" className="text-sm font-medium text-brand-stone/80 hover:text-white transition-colors duration-200">
+                  AI Settings
                 </Link>
               </>
             )}
