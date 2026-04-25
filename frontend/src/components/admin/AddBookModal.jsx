@@ -9,6 +9,7 @@ const AddBookModal = ({
   handleInputChange,
   handleFileChange,
   uploading,
+  isEditMode,
   onOpenAddAuthor,
   authorDropdownOpen,
   setAuthorDropdownOpen,
@@ -32,7 +33,7 @@ const AddBookModal = ({
       <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => !uploading && onClose()}></div>
       <div className="relative bg-[#1a0505] border border-brand-deep-red/40 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl">
         <div className="sticky top-0 bg-[#1a0505]/90 backdrop-blur border-b border-brand-deep-red/20 px-6 py-4 flex justify-between items-center z-10">
-          <h2 className="text-xl font-bold text-white">Add New Book</h2>
+          <h2 className="text-xl font-bold text-white">{isEditMode ? 'Edit Book' : 'Add New Book'}</h2>
           <button 
             onClick={onClose}
             disabled={uploading}
@@ -112,7 +113,7 @@ const AddBookModal = ({
                       })
                     ) : (
                       <span className="text-brand-stone/60">Select Authors...</span>
-                    )}
+                      )}
                   </div>
                   <span className="text-brand-deep-red ml-2">▼</span>
                 </div>
@@ -210,18 +211,18 @@ const AddBookModal = ({
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-brand-stone/80">Cover Image</label>
+              <label className="text-sm font-medium text-brand-stone/80">Cover Image {isEditMode && <span className="text-brand-stone/40">(leave empty to keep current)</span>}</label>
               <input 
-                type="file" name="cover" accept="image/*" required
+                type="file" name="cover" accept="image/*" required={!isEditMode}
                 onChange={handleFileChange}
                 className="w-full bg-black/40 border border-brand-deep-red/30 rounded-xl px-4 py-2 text-sm text-brand-stone/80 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-deep-red file:text-white hover:file:bg-brand-deep-red/80 cursor-pointer"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-brand-stone/80">PDF Document</label>
+              <label className="text-sm font-medium text-brand-stone/80">PDF Document {isEditMode && <span className="text-brand-stone/40">(leave empty to keep current)</span>}</label>
               <input 
-                type="file" name="pdf" accept="application/pdf" required
+                type="file" name="pdf" accept="application/pdf" required={!isEditMode}
                 onChange={handleFileChange}
                 className="w-full bg-black/40 border border-brand-deep-red/30 rounded-xl px-4 py-2 text-sm text-brand-stone/80 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-deep-red file:text-white hover:file:bg-brand-deep-red/80 cursor-pointer"
               />
@@ -248,9 +249,7 @@ const AddBookModal = ({
                   <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                   Uploading...
                 </>
-              ) : (
-                'Save Book'
-              )}
+              ) : isEditMode ? 'Update Book' : 'Save Book'}
             </button>
           </div>
         </form>

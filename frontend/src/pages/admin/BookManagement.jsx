@@ -14,6 +14,7 @@ const BookManagement = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [isAddAuthorOpen, setIsAddAuthorOpen] = useState(false);
+  const [editingBook, setEditingBook] = useState(null);
 
   const { user } = useAuth();
 
@@ -61,6 +62,20 @@ const BookManagement = () => {
     setFiles({ ...files, [e.target.name]: e.target.files[0] });
   };
 
+  const handleEdit = (book) => {
+    setEditingBook(book);
+    setFormData({
+      title: book.title || '',
+      description: book.description || '',
+      isbn: book.isbn || '',
+      publicationDate: book.publicationDate || '',
+      authorIds: Array.isArray(book.authors) ? book.authors.map(a => a.id) : [],
+      categoryIds: Array.isArray(book.categories) ? book.categories.map(c => c.id) : [],
+    });
+    setFiles({ cover: null, pdf: null });
+    setIsModalOpen(true);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setUploading(true);
@@ -80,9 +95,13 @@ const BookManagement = () => {
       if (files.cover) data.append('coverImage', files.cover);
       if (files.pdf) data.append('pdfFile', files.pdf);
 
-      await api.post('/books', data);
-      
-      toast.success('Book created successfully');
+      if (editingBook) {
+        await api.put(`/books/${editingBook.id}`, data);
+        toast.success('Book updated successfully');
+      } else {
+        await api.post('/books', data);
+        toast.success('Book created successfully');
+      }
       fetchBooks();
       setIsModalOpen(false);
       resetForm();
@@ -114,6 +133,7 @@ const BookManagement = () => {
   };
 
   const resetForm = () => {
+    setEditingBook(null);
     setFormData({
       title: '',
       description: '',
@@ -185,13 +205,15 @@ const BookManagement = () => {
         <BookTable 
           books={books} 
           loading={loading} 
+          onEdit={handleEdit}
           onDelete={handleDelete} 
         />
       </div>
 
       <AddBookModal 
         isOpen={isModalOpen}
-        onClose={() => { if (!uploading) setIsModalOpen(false); }}
+        isEditMode={!!editingBook}
+        onClose={() => { if (!uploading) { setIsModalOpen(false); resetForm(); } }}
         onSubmit={handleSubmit}
         formData={formData}
         handleInputChange={handleInputChange}

@@ -2,7 +2,7 @@ import React from 'react';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { getFileUrl } from '../../utils/api';
 
-const BookTable = ({ books, loading, onDelete }) => {
+const BookTable = ({ books, loading, onEdit, onDelete }) => {
   return (
     <div className="bg-brand-dark-red/80 backdrop-blur-xl border border-brand-deep-red/30 rounded-3xl shadow-[0_0_50px_rgba(102,8,16,0.1)] overflow-hidden">
       <div className="overflow-x-auto">
@@ -83,7 +83,9 @@ const BookTable = ({ books, loading, onDelete }) => {
                     )}
                   </td>
                   <td className="px-6 py-4 text-right space-x-3">
-                    <button className="p-2 text-brand-stone/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
+                    <button 
+                      onClick={() => onEdit(book)}
+                      className="p-2 text-brand-stone/60 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
                       <FiEdit2 className="w-4 h-4" />
                     </button>
                     <button 

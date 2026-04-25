@@ -63,13 +63,18 @@ public class BookController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Book> updateBook(
             @PathVariable UUID id,
-            @ModelAttribute BookRequest request,
+            @RequestPart("book") BookRequestDto book,
             @RequestPart(value = "pdfFile", required = false) MultipartFile pdfFile,
             @RequestPart(value = "coverImage", required = false) MultipartFile coverImage) {
         try {
-            if (request == null) {
-                request = new BookRequest();
-            }
+            BookRequest request = BookRequest.builder()
+                    .title(book.getTitle())
+                    .description(book.getDescription())
+                    .isbn(book.getIsbn())
+                    .publicationDate(book.getPublicationDate())
+                    .authorIds(book.getAuthorIds())
+                    .categoryIds(book.getCategoryIds())
+                    .build();
             Book updatedBook = bookService.updateBook(id, request, pdfFile, coverImage);
             return ResponseEntity.ok(updatedBook);
         } catch (Exception e) {
