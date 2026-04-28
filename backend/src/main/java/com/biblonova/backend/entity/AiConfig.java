@@ -1,5 +1,7 @@
 package com.biblonova.backend.entity;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -30,9 +32,12 @@ public class AiConfig {
 
     @Builder.Default
     @Column(nullable = false)
-    private String modelName = "gemini-1.5-flash";
+    @JsonAlias({"model", "model_name"})
+    private String modelName = "gemini-2.5-flash";
 
     @Column(columnDefinition = "TEXT")
+    @JsonProperty("systemPrompt")
+    @JsonAlias({"system_prompt", "systemInstructions"})
     private String systemPrompt;
 
     @Builder.Default

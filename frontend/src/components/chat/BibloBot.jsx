@@ -47,10 +47,20 @@ const BibloBot = () => {
 
     try {
       const res = await api.post('/ai/chat', { message: text });
-      const reply = res.data?.reply || res.data?.message || res.data;
-      setMessages(prev => [...prev, { id: Date.now() + 1, role: 'bot', text: String(reply) }]);
-    } catch {
-      setMessages(prev => [...prev, { id: Date.now() + 1, role: 'bot', text: 'Sorry, I couldn\'t reach the AI service. Please try again.' }]);
+      const reply = res.data?.reply || res.data?.message || String(res.data);
+      setMessages(prev => [...prev, { id: Date.now() + 1, role: 'bot', text: reply }]);
+    } catch (err) {
+      const status = err.response?.status;
+      const serverMsg = err.response?.data?.message || err.response?.data?.error || err.response?.data;
+      let errorText;
+      if (status === 503) {
+        errorText = 'Désolé, je suis un peu surchargé en ce moment. Attends une petite minute ! 📚☕';
+      } else if (typeof serverMsg === 'string' && serverMsg) {
+        errorText = serverMsg;
+      } else {
+        errorText = "Sorry, I couldn't reach the AI service. Please try again.";
+      }
+      setMessages(prev => [...prev, { id: Date.now() + 1, role: 'bot', text: errorText }]);
     } finally {
       setLoading(false);
     }

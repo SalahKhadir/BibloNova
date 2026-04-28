@@ -21,9 +21,10 @@ const StatusBadge = ({ configured }) => (
 
 const AiSettings = () => {
   const [config, setConfig] = useState({
+    id: null,
     apiKey: '',
-    model: 'gemini-1.5-flash',
-    systemInstructions: '',
+    modelName: 'gemini-1.5-flash',
+    systemPrompt: '',
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -35,9 +36,10 @@ const AiSettings = () => {
       .then(res => {
         const data = res.data;
         setConfig({
+          id: data.id ?? null,
           apiKey: data.apiKey || '',
-          model: data.model || 'gemini-1.5-flash',
-          systemInstructions: data.systemInstructions || '',
+          modelName: data.modelName || data.model || 'gemini-1.5-flash',
+          systemPrompt: data.systemPrompt || data.systemInstructions || '',
         });
         setConfigured(!!data.apiKey);
       })
@@ -48,7 +50,14 @@ const AiSettings = () => {
   const handleSave = async () => {
     setSaving(true);
     try {
-      await api.put('/admin/ai-config', config);
+      const payload = {
+        id: config.id,
+        apiKey: config.apiKey || '',
+        modelName: config.modelName || '',
+        systemPrompt: config.systemPrompt || '',
+      };
+      console.log('Payload envoyé:', payload);
+      await api.put('/admin/ai-config', payload);
       setConfigured(!!config.apiKey);
       toast.success('AI configuration saved');
     } catch {
@@ -114,33 +123,29 @@ const AiSettings = () => {
             </div>
           </div>
 
-          {/* Model Selector */}
+          {/* Model Name */}
           <div className="p-6 space-y-2">
-            <label className="text-xs uppercase tracking-widest text-brand-stone/40">Active Model</label>
-            <p className="text-xs text-brand-stone/30 mb-3">Flash is faster and cheaper. Pro is more capable for complex tasks.</p>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { value: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash', sub: 'Fast · Cost-efficient' },
-                { value: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro', sub: 'Powerful · Complex tasks' },
-              ].map(opt => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setConfig(p => ({ ...p, model: opt.value }))}
-                  className={`flex flex-col items-start p-4 rounded-xl border text-left transition-all ${
-                    config.model === opt.value
-                      ? 'bg-[#660810]/20 border-[#660810]/60 shadow-[0_0_15px_rgba(102,8,16,0.2)]'
-                      : 'bg-black/20 border-white/5 hover:border-white/20'
-                  }`}
-                >
-                  <span className="text-sm font-semibold text-white mb-0.5">{opt.label}</span>
-                  <span className="text-xs text-brand-stone/40">{opt.sub}</span>
-                  {config.model === opt.value && (
-                    <span className="mt-2 text-xs text-[#d6c0b1] font-medium">● Active</span>
-                  )}
-                </button>
-              ))}
-            </div>
+            <label className="text-xs uppercase tracking-widest text-brand-stone/40">Model Name</label>
+            <p className="text-xs text-brand-stone/30 mb-3">Enter the exact model identifier as listed in the Google AI documentation.</p>
+            <input
+              type="text"
+              value={config.modelName}
+              onChange={e => setConfig(p => ({ ...p, modelName: e.target.value }))}
+              placeholder="ex: gemini-2.0-flash"
+              className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white text-sm font-mono placeholder-brand-stone/20 focus:outline-none focus:border-[#660810] focus:ring-1 focus:ring-[#660810] transition-colors"
+            />
+            <p className="text-xs text-brand-stone/30 pt-1">
+              Consultez la{' '}
+              <a
+                href="https://ai.google.dev/gemini-api/docs/models"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[#d6c0b1] hover:text-white underline underline-offset-2 transition-colors"
+              >
+                documentation Google AI
+              </a>
+              {' '}pour les noms de modèles à jour.
+            </p>
           </div>
 
           {/* System Instructions */}
@@ -149,12 +154,12 @@ const AiSettings = () => {
             <p className="text-xs text-brand-stone/30 mb-3">Define the AI's persona and behaviour for all user interactions.</p>
             <textarea
               rows={8}
-              value={config.systemInstructions}
-              onChange={e => setConfig(p => ({ ...p, systemInstructions: e.target.value }))}
+              value={config.systemPrompt}
+              onChange={e => setConfig(p => ({ ...p, systemPrompt: e.target.value }))}
               placeholder="You are a helpful library assistant for BibloNova. Help users discover books, summarize content, and answer reading-related questions..."
               className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-brand-stone/20 focus:outline-none focus:border-[#660810] focus:ring-1 focus:ring-[#660810] resize-none transition-colors leading-relaxed"
             />
-            <p className="text-xs text-brand-stone/20 text-right">{config.systemInstructions.length} chars</p>
+            <p className="text-xs text-brand-stone/20 text-right">{config.systemPrompt.length} chars</p>
           </div>
 
           {/* Save */}
