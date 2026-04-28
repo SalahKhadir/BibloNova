@@ -2,7 +2,9 @@ package com.biblonova.backend.service;
 
 import com.biblonova.backend.dto.response.ChatResponse;
 import com.biblonova.backend.entity.AiConfig;
+import com.biblonova.backend.entity.Book;
 import com.biblonova.backend.repository.AiConfigRepository;
+import com.biblonova.backend.repository.BookRepository;
 import com.google.genai.Client;
 import com.google.genai.errors.ApiException;
 import com.google.genai.types.Content;
@@ -12,6 +14,9 @@ import com.google.genai.types.Part;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +31,7 @@ public class ChatService {
     private static final long RETRY_DELAY_MS = 500L;
 
     private final AiConfigRepository aiConfigRepository;
+    private final BookRepository bookRepository;
 
     public ChatResponse generateResponse(String message) {
         AiConfig config = aiConfigRepository.findAll().stream().findFirst()
@@ -55,13 +61,24 @@ public class ChatService {
 
         GenerateContentConfig requestConfig = configBuilder.build();
 
+        List<Book> books = bookRepository.findAll();
+        String catalogString = books.stream()
+                .map(book -> "- " + book.getTitle())
+                .collect(Collectors.joining("\n"));
+        
+        String augmentedMessage = "Use the following catalog to reason through the user's request. Only recommend books that actually exist in this list.\n\n"
+                + "--- Library Catalog ---\n"
+                + catalogString + "\n"
+                + "-----------------------\n\n"
+                + "User Question: " + message;
+
         int attempt = 0;
         while (true) {
             try (Client client = Client.builder()
                     .apiKey(apiKey.trim())
                     .vertexAI(false)
                     .build()) {
-                GenerateContentResponse response = client.models.generateContent(modelName, message, requestConfig);
+                GenerateContentResponse response = client.models.generateContent(modelName, augmentedMessage, requestConfig);
                 String reply = response.text();
                 return ChatResponse.builder().reply(reply).build();
             } catch (ApiException e) {
