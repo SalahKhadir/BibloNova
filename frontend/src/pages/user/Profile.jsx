@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FiEdit2, FiCheck, FiX, FiCamera, FiBook, FiStar, FiHeart } from 'react-icons/fi';
+import { useNavigate } from 'react-router-dom';
 import toast, { Toaster } from 'react-hot-toast';
 import Navbar from '../../components/layout/Navbar';
 import { useAuth } from '../../context/AuthContext';
@@ -7,10 +8,13 @@ import api, { getFileUrl } from '../../utils/api';
 
 const Profile = () => {
   const { user, updateUser } = useAuth();
+  const navigate = useNavigate();
   const fileInputRef = useRef(null);
 
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(true);
   const [editMode, setEditMode] = useState(false);
   const [saving, setSaving] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
@@ -38,7 +42,13 @@ const Profile = () => {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { fetchProfile(); }, []);
+  useEffect(() => {
+    fetchProfile();
+    api.get('/users/profile/stats')
+      .then(res => setStats(res.data))
+      .catch(() => {})
+      .finally(() => setStatsLoading(false));
+  }, []);
 
   const handleSave = async () => {
     setUsernameError('');
@@ -255,27 +265,34 @@ const Profile = () => {
 
             {/* ── Stats Bar ── */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="bg-black/30 border border-white/5 rounded-2xl p-4 flex flex-col items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-[#660810]/20 flex items-center justify-center">
-                  <FiBook className="w-4 h-4 text-[#d6c0b1]" />
-                </div>
-                <span className="text-2xl font-extrabold text-white">—</span>
-                <span className="text-xs text-brand-stone/40 uppercase tracking-widest text-center">Books Read</span>
-              </div>
-              <div className="bg-black/30 border border-white/5 rounded-2xl p-4 flex flex-col items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-[#660810]/20 flex items-center justify-center">
-                  <FiStar className="w-4 h-4 text-[#d6c0b1]" />
-                </div>
-                <span className="text-2xl font-extrabold text-white">—</span>
-                <span className="text-xs text-brand-stone/40 uppercase tracking-widest text-center">Reviews</span>
-              </div>
-              <div className="bg-black/30 border border-white/5 rounded-2xl p-4 flex flex-col items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-[#660810]/20 flex items-center justify-center">
-                  <FiHeart className="w-4 h-4 text-[#d6c0b1]" />
-                </div>
-                <span className="text-2xl font-extrabold text-white">—</span>
-                <span className="text-xs text-brand-stone/40 uppercase tracking-widest text-center">Favourites</span>
-              </div>
+              {[
+                { icon: FiBook, label: 'Books Read', value: stats?.booksReadCount, path: '/history' },
+                { icon: FiStar, label: 'Reviews', value: stats?.reviewsCount, path: null },
+                { icon: FiHeart, label: 'Favourites', value: stats?.favoritesCount, path: '/favorites' },
+              ].map(({ icon: Icon, label, value, path }) => {
+                const content = (
+                  <div className={`bg-black/30 border border-white/5 rounded-2xl p-4 flex flex-col items-center gap-2 w-full ${
+                    path ? 'hover:bg-white/5 hover:border-white/10 transition-all cursor-pointer' : ''
+                  }`}>
+                    <div className="w-9 h-9 rounded-xl bg-[#660810]/20 flex items-center justify-center">
+                      <Icon className="w-4 h-4 text-[#d6c0b1]" />
+                    </div>
+                    {statsLoading ? (
+                      <div className="w-8 h-7 bg-white/10 rounded-lg animate-pulse" />
+                    ) : (
+                      <span className="text-2xl font-extrabold text-white">{value ?? '—'}</span>
+                    )}
+                    <span className="text-xs text-brand-stone/40 uppercase tracking-widest text-center">{label}</span>
+                  </div>
+                );
+                return path ? (
+                  <button key={label} onClick={() => navigate(path)} className="contents">
+                    {content}
+                  </button>
+                ) : (
+                  <div key={label}>{content}</div>
+                );
+              })}
             </div>
           </div>
         </div>

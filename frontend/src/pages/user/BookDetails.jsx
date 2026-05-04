@@ -3,8 +3,12 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 import 'react-pdf/dist/Page/TextLayer.css';
-import { FiArrowLeft, FiDownload, FiBookOpen, FiX, FiChevronLeft, FiChevronRight, FiHeart } from 'react-icons/fi';
+import { FiArrowLeft, FiDownload, FiX, FiChevronLeft, FiChevronRight } from 'react-icons/fi';
+import { Toaster } from 'react-hot-toast';
 import Navbar from '../../components/layout/Navbar';
+import BookActions from '../../components/book/BookActions';
+import ReviewForm from '../../components/book/ReviewForm';
+import ReviewList from '../../components/book/ReviewList';
 import api, { getFileUrl } from '../../utils/api';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -26,6 +30,9 @@ const BookDetails = () => {
   const [numPages, setNumPages] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pdfWidth, setPdfWidth] = useState(600);
+
+  // Review refresh trigger
+  const [reviewTrigger, setReviewTrigger] = useState(0);
 
   const pdfUrl = book ? getFileUrl(book.pdfFileUrl || book.pdfUrl) : null;
   const coverUrl = book ? getFileUrl(book.coverImageUrl || book.coverUrl) : null;
@@ -49,7 +56,6 @@ const BookDetails = () => {
     fetchBook();
   }, [id]);
 
-  // Resize PDF width based on container
   const pdfContainerRef = useCallback(node => {
     if (!node) return;
     const observer = new ResizeObserver(entries => {
@@ -90,10 +96,12 @@ const BookDetails = () => {
   return (
     <div className="min-h-screen bg-[#270707] text-brand-stone font-sans selection:bg-[#660810] selection:text-white">
       <Navbar />
+      <Toaster position="top-right" toastOptions={{
+        style: { background: '#270707', color: '#f1ebeb', border: '1px solid rgba(102,8,16,0.3)' }
+      }} />
 
       {/* ── Hero Section ── */}
       <div className="relative pt-16 overflow-hidden">
-        {/* Blurred cover as ambient background */}
         {coverUrl && (
           <div
             className="absolute inset-0 bg-cover bg-center scale-110 blur-3xl opacity-20 pointer-events-none"
@@ -110,7 +118,6 @@ const BookDetails = () => {
             <FiArrowLeft size={16} /> Back to Collection
           </Link>
 
-          {/* Split layout */}
           <div className="flex flex-col lg:flex-row gap-12 lg:gap-16 items-start">
 
             {/* ── Left: Cover ── */}
@@ -173,40 +180,17 @@ const BookDetails = () => {
                 </div>
               </div>
 
-              {/* ── Glassmorphism Action Panel ── */}
+              {/* ── BookActions fragment ── */}
               <div className="lg:w-64 xl:w-72 flex-shrink-0">
-                <div className="sticky top-24 bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6 shadow-[0_8px_32px_rgba(0,0,0,0.4)] flex flex-col gap-3">
-                  <h4 className="text-xs uppercase tracking-widest text-brand-stone/40 mb-1">Actions</h4>
-
-                  {pdfUrl && (
-                    <>
-                      <button
-                        onClick={() => { setCurrentPage(1); setReaderOpen(true); }}
-                        className="w-full flex items-center justify-center gap-2 bg-[#660810] hover:bg-[#7a0a13] text-white py-3.5 rounded-xl font-semibold text-sm transition-all shadow-[0_0_20px_rgba(102,8,16,0.5)] hover:shadow-[0_0_30px_rgba(102,8,16,0.7)] active:scale-[0.98]"
-                      >
-                        <FiBookOpen size={16} /> Read Now
-                      </button>
-
-                      <button
-                        onClick={() => { setCurrentPage(1); setPreviewOpen(true); }}
-                        className="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-brand-stone py-3.5 rounded-xl font-semibold text-sm transition-all border border-white/10 active:scale-[0.98]"
-                      >
-                        Preview (first {PREVIEW_PAGE_LIMIT} pages)
-                      </button>
-
-                      <button
-                        onClick={handleDownload}
-                        className="w-full flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-brand-stone py-3.5 rounded-xl font-semibold text-sm transition-all border border-white/10 active:scale-[0.98]"
-                      >
-                        <FiDownload size={16} /> Download PDF
-                      </button>
-                    </>
-                  )}
-
-                  <button className="w-full flex items-center justify-center gap-2 bg-transparent hover:bg-white/5 text-brand-stone/60 hover:text-brand-stone py-3.5 rounded-xl font-semibold text-sm transition-all border border-white/10 active:scale-[0.98]">
-                    <FiHeart size={16} /> Add to Favorites
-                  </button>
-                </div>
+                <BookActions
+                  bookId={id}
+                  pdfUrl={pdfUrl}
+                  initialIsFavorite={book.isFavorite ?? false}
+                  initialReadingStatus={book.readingStatus ?? null}
+                  onReadNow={() => { setCurrentPage(1); setReaderOpen(true); }}
+                  onPreview={() => { setCurrentPage(1); setPreviewOpen(true); }}
+                  onDownload={handleDownload}
+                />
               </div>
 
             </div>
@@ -214,7 +198,13 @@ const BookDetails = () => {
         </div>
       </div>
 
-      {/* ── PDF Preview Strip (teaser) ── */}
+      {/* ── Reviews Section ── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6">
+        <ReviewForm bookId={id} onReviewSubmitted={() => setReviewTrigger(t => t + 1)} />
+        <ReviewList bookId={id} refreshTrigger={reviewTrigger} />
+      </div>
+
+      {/* ── PDF Preview Strip ── */}
       {previewOpen && pdfUrl && (
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="flex items-center justify-between mb-6">
@@ -260,7 +250,6 @@ const BookDetails = () => {
       {/* ── Full-Screen Reader Modal ── */}
       {readerOpen && pdfUrl && (
         <div className="fixed inset-0 z-50 bg-[#0d0000] flex flex-col">
-          {/* Reader Topbar */}
           <div className="flex items-center justify-between px-6 py-3 bg-[#1a0505]/90 backdrop-blur border-b border-white/10 flex-shrink-0">
             <span className="text-white font-semibold text-sm truncate max-w-xs">{book.title}</span>
             <div className="flex items-center gap-4">
@@ -281,22 +270,14 @@ const BookDetails = () => {
                   <FiChevronRight size={18} />
                 </button>
               </div>
-              <button
-                onClick={handleDownload}
-                className="p-1.5 hover:bg-white/10 rounded-lg text-brand-stone/70 hover:text-white transition-colors"
-              >
+              <button onClick={handleDownload} className="p-1.5 hover:bg-white/10 rounded-lg text-brand-stone/70 hover:text-white transition-colors">
                 <FiDownload size={18} />
               </button>
-              <button
-                onClick={() => setReaderOpen(false)}
-                className="p-1.5 hover:bg-white/10 rounded-lg text-brand-stone/70 hover:text-white transition-colors"
-              >
+              <button onClick={() => setReaderOpen(false)} className="p-1.5 hover:bg-white/10 rounded-lg text-brand-stone/70 hover:text-white transition-colors">
                 <FiX size={18} />
               </button>
             </div>
           </div>
-
-          {/* Reader Body */}
           <div className="flex-1 overflow-y-auto flex justify-center py-8 px-4">
             <Document
               file={pdfUrl}
