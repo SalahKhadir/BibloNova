@@ -23,4 +23,6 @@ public class BookResponseDTO {
     private String coverImageUrl;
     private List<AuthorResponseDTO> authors;
     private List<CategoryResponseDTO> categories;
+    private Boolean isFavorite;
+    private com.biblonova.backend.entity.ReadingHistory.ReadingStatus readingStatus;
 }

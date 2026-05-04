@@ -4,6 +4,8 @@ import Auth from '../pages/Auth';
 import UserHome from '../pages/user/UserHome';
 import BookDetails from '../pages/user/BookDetails';
 import Profile from '../pages/user/Profile';
+import Favorites from '../pages/user/Favorites';
+import ReadHistory from '../pages/user/ReadHistory';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import BookManagement from '../pages/admin/BookManagement';
 import UserManagement from '../pages/admin/UserManagement';
@@ -36,10 +38,18 @@ const AppRoutes = () => {
         } 
       />
       <Route 
+        path="/favorites" 
+        element={
+          <ProtectedRoute allowedRoles={['USER']}>
+            <Favorites />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
         path="/history" 
         element={
           <ProtectedRoute allowedRoles={['USER']}>
-            <UserHome />
+            <ReadHistory />
           </ProtectedRoute>
         } 
       />

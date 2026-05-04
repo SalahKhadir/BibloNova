@@ -11,6 +11,9 @@ import com.biblonova.backend.exception.ResourceNotFoundException;
 import com.biblonova.backend.repository.AuthorRepository;
 import com.biblonova.backend.repository.BookRepository;
 import com.biblonova.backend.repository.CategoryRepository;
+import com.biblonova.backend.repository.FavoriteBookRepository;
+import com.biblonova.backend.repository.ReadingHistoryRepository;
+import com.biblonova.backend.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,6 +32,9 @@ public class BookService {
     private final AuthorRepository authorRepository;
     private final CategoryRepository categoryRepository;
     private final FileStorageService fileStorageService;
+    private final FavoriteBookRepository favoriteBookRepository;
+    private final ReadingHistoryRepository readingHistoryRepository;
+    private final UserRepository userRepository;
 
     @Transactional
     public Book createBook(BookRequest request, MultipartFile pdfFile, MultipartFile coverImage) throws IOException {
@@ -66,9 +72,23 @@ public class BookService {
         return bookRepository.findAll(pageable);
     }
 
-    public BookResponseDTO getBookById(UUID id) {
+    public BookResponseDTO getBookById(UUID id, String email) {
         Book book = bookRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Book not found with id: " + id));
+
+        Boolean isFavorite = false;
+        com.biblonova.backend.entity.ReadingHistory.ReadingStatus readingStatus = null;
+
+        if (email != null) {
+            java.util.Optional<com.biblonova.backend.entity.User> userOpt = userRepository.findByEmail(email);
+            if (userOpt.isPresent()) {
+                UUID userId = userOpt.get().getId();
+                isFavorite = favoriteBookRepository.existsByUserIdAndBookId(userId, id);
+                readingStatus = readingHistoryRepository.findByUserIdAndBookId(userId, id)
+                        .map(com.biblonova.backend.entity.ReadingHistory::getStatus)
+                        .orElse(null);
+            }
+        }
 
         return BookResponseDTO.builder()
                 .id(book.getId())
@@ -84,6 +104,8 @@ public class BookService {
                 .categories(book.getCategories().stream()
                         .map(category -> new CategoryResponseDTO(category.getId(), category.getName()))
                         .toList())
+                .isFavorite(isFavorite)
+                .readingStatus(readingStatus)
                 .build();
     }
 

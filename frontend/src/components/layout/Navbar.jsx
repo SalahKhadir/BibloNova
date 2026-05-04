@@ -44,6 +44,9 @@ const Navbar = () => {
                 <Link to="/collection" className="text-sm font-medium text-brand-stone/80 hover:text-white transition-colors duration-200">
                   Book Collection
                 </Link>
+                <Link to="/favorites" className="text-sm font-medium text-brand-stone/80 hover:text-white transition-colors duration-200">
+                  My Favorites
+                </Link>
                 <Link to="/history" className="text-sm font-medium text-brand-stone/80 hover:text-white transition-colors duration-200">
                   Read History
                 </Link>

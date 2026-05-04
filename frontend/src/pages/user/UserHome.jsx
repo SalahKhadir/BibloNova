@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Navbar from '../../components/layout/Navbar';
-import api, { getFileUrl } from '../../utils/api';
+import BookCard from '../../components/book/BookCard';
+import api from '../../utils/api';
 
 const UserHome = () => {
   const [books, setBooks] = useState([]);
@@ -47,27 +48,9 @@ const UserHome = () => {
             </div>
           ) : (
             <div className="card-grid">
-              {books.map((book) => {
-                const category = Array.isArray(book.categories) && book.categories.length > 0 
-                  ? (typeof book.categories[0] === 'object' ? book.categories[0].name : book.categories[0]) 
-                  : 'General';
-
-                return (
-                  <Link to={`/collection/${book.id || book._id}`} className="card" key={book.id || book._id}>
-                    <div 
-                      className="card__background"
-                      style={{ backgroundImage: `url(${book.coverImageUrl ? getFileUrl(book.coverImageUrl) : 'https://placehold.co/400x600?text=No+Cover'})` }}
-                    ></div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent rounded-[24px]"></div>
-                    <div className="absolute top-0 left-0 p-6 z-10 w-full">
-                      <p className="text-brand-stone/80 text-sm font-semibold mb-3 tracking-widest uppercase">{category}</p>
-                      <h3 className="card__heading text-white text-3xl font-extrabold leading-tight text-shadow-md">
-                        {book.title}
-                      </h3>
-                    </div>
-                  </Link>
-                );
-              })}
+              {books.map(book => (
+                <BookCard key={book.id || book._id} book={book} />
+              ))}
             </div>
           )}
         </div>
