@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Navbar from '../../components/layout/Navbar';
 import BookCard from '../../components/book/BookCard';
+import RecommendationsSection from '../../components/book/RecommendationsSection';
 import api from '../../utils/api';
 
 const UserHome = () => {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
+
   useEffect(() => {
     const fetchBooks = async () => {
       try {
@@ -28,12 +30,8 @@ const UserHome = () => {
     <div className="min-h-screen bg-[#000000] text-brand-stone font-sans selection:bg-brand-deep-red selection:text-white">
       <Navbar />
       <div className="pt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <div className="bg-brand-dark-red/80 backdrop-blur-xl border border-white/5 rounded-3xl p-8 shadow-2xl mb-10">
-          <h1 className="text-4xl font-bold text-white mb-4">Welcome back{user?.username ? `, ${user.username}` : ''}</h1>
-          <p className="text-brand-stone/80 text-lg">
-            This is your secure dashboard. Explore the library catalog below.
-          </p>
-        </div>
+        
+        {/* <RecommendationsSection /> */}
 
         <div>
           <h2 className="text-3xl font-extrabold text-white tracking-tight mb-8">Available Books</h2>

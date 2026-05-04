@@ -7,6 +7,7 @@ import { FiArrowLeft, FiDownload, FiX, FiChevronLeft, FiChevronRight } from 'rea
 import { Toaster } from 'react-hot-toast';
 import Navbar from '../../components/layout/Navbar';
 import BookActions from '../../components/book/BookActions';
+import BookReader from '../../components/book/BookReader';
 import ReviewForm from '../../components/book/ReviewForm';
 import ReviewList from '../../components/book/ReviewList';
 import api, { getFileUrl } from '../../utils/api';
@@ -24,7 +25,6 @@ const BookDetails = () => {
   const [book, setBook] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // PDF state
   const [readerOpen, setReaderOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [numPages, setNumPages] = useState(null);
@@ -247,52 +247,14 @@ const BookDetails = () => {
         </div>
       )}
 
-      {/* ── Full-Screen Reader Modal ── */}
       {readerOpen && pdfUrl && (
-        <div className="fixed inset-0 z-50 bg-[#0d0000] flex flex-col">
-          <div className="flex items-center justify-between px-6 py-3 bg-[#1a0505]/90 backdrop-blur border-b border-white/10 flex-shrink-0">
-            <span className="text-white font-semibold text-sm truncate max-w-xs">{book.title}</span>
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 text-brand-stone/70 text-sm">
-                <button
-                  onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                  disabled={currentPage <= 1}
-                  className="p-1.5 hover:bg-white/10 rounded-lg disabled:opacity-30 transition-colors"
-                >
-                  <FiChevronLeft size={18} />
-                </button>
-                <span>{currentPage} / {numPages ?? '…'}</span>
-                <button
-                  onClick={() => setCurrentPage(p => Math.min(numPages || p, p + 1))}
-                  disabled={currentPage >= (numPages || 1)}
-                  className="p-1.5 hover:bg-white/10 rounded-lg disabled:opacity-30 transition-colors"
-                >
-                  <FiChevronRight size={18} />
-                </button>
-              </div>
-              <button onClick={handleDownload} className="p-1.5 hover:bg-white/10 rounded-lg text-brand-stone/70 hover:text-white transition-colors">
-                <FiDownload size={18} />
-              </button>
-              <button onClick={() => setReaderOpen(false)} className="p-1.5 hover:bg-white/10 rounded-lg text-brand-stone/70 hover:text-white transition-colors">
-                <FiX size={18} />
-              </button>
-            </div>
-          </div>
-          <div className="flex-1 overflow-y-auto flex justify-center py-8 px-4">
-            <Document
-              file={pdfUrl}
-              onLoadSuccess={onDocumentLoadSuccess}
-              loading={<div className="text-brand-stone/50 text-sm mt-20">Loading PDF…</div>}
-              error={<div className="text-red-400 text-sm mt-20">Failed to load PDF.</div>}
-            >
-              <Page
-                pageNumber={currentPage}
-                width={Math.min(pdfWidth, 860)}
-                className="rounded-lg overflow-hidden shadow-2xl"
-              />
-            </Document>
-          </div>
-        </div>
+        <BookReader
+          pdfUrl={pdfUrl}
+          title={book.title}
+          initialPage={currentPage}
+          onClose={() => setReaderOpen(false)}
+          onDownload={handleDownload}
+        />
       )}
     </div>
   );
