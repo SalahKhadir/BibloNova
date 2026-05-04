@@ -7,6 +7,7 @@ import Profile from '../pages/user/Profile';
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import BookManagement from '../pages/admin/BookManagement';
 import UserManagement from '../pages/admin/UserManagement';
+import AiSettings from '../pages/admin/AiSettings';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 
 const AppRoutes = () => {
@@ -57,6 +58,14 @@ const AppRoutes = () => {
         element={
           <ProtectedRoute allowedRoles={['ADMIN']}>
             <UserManagement />
+          </ProtectedRoute>
+        } 
+      />
+      <Route 
+        path="/admin/ai-settings" 
+        element={
+          <ProtectedRoute allowedRoles={['ADMIN']}>
+            <AiSettings />
           </ProtectedRoute>
         } 
       />
