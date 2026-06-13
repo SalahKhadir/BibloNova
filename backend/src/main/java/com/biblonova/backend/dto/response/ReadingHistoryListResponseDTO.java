@@ -12,4 +12,5 @@ import lombok.NoArgsConstructor;
 public class ReadingHistoryListResponseDTO {
     private Book book;
     private ReadingHistory.ReadingStatus status;
+    private Integer lastReadPage;
 }

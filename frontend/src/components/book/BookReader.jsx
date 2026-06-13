@@ -6,13 +6,15 @@ import {
   FiX, FiDownload, FiChevronLeft, FiChevronRight,
   FiMaximize, FiMinimize, FiBookOpen,
 } from 'react-icons/fi';
+import toast from 'react-hot-toast';
+import api from '../../utils/api';
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',
   import.meta.url,
 ).toString();
 
-const BookReader = ({ pdfUrl, title, onClose, onDownload, initialPage = 1 }) => {
+const BookReader = ({ bookId, pdfUrl, title, onClose, onDownload, initialPage = 1 }) => {
   const [numPages, setNumPages] = useState(null);
   const [currentPage, setCurrentPage] = useState(initialPage);
   const [pageInput, setPageInput] = useState(String(initialPage));
@@ -22,6 +24,54 @@ const BookReader = ({ pdfUrl, title, onClose, onDownload, initialPage = 1 }) => 
 
   const containerRef = useRef(null);
   const bodyRef = useRef(null);
+  const latestPageRef = useRef(initialPage);
+
+  // Toast feedback on resume
+  useEffect(() => {
+    if (initialPage > 1) {
+      toast(`Reprise de la lecture à la page ${initialPage}...`, {
+        icon: '📖',
+        style: {
+          background: '#1a0a0a',
+          color: '#fff',
+          border: '1px solid rgba(128,0,32,0.4)',
+        },
+      });
+    }
+  }, [initialPage]);
+
+  // Sync ref for unmount closure
+  useEffect(() => {
+    latestPageRef.current = currentPage;
+  }, [currentPage]);
+
+  // Debounced synchronization pipeline (2.5s)
+  useEffect(() => {
+    if (!bookId) return;
+
+    const timeoutId = setTimeout(() => {
+      api.post('/users/reading-history', {
+        bookId,
+        lastReadPage: currentPage,
+        status: 'READING'
+      }).catch(err => console.error('Failed to sync reading progress:', err));
+    }, 2500);
+
+    return () => clearTimeout(timeoutId);
+  }, [currentPage, bookId]);
+
+  // Emergency sync on component unmount
+  useEffect(() => {
+    return () => {
+      if (bookId && latestPageRef.current) {
+        api.post('/users/reading-history', {
+          bookId,
+          lastReadPage: latestPageRef.current,
+          status: 'READING'
+        }).catch(err => console.error('Emergency sync failed:', err));
+      }
+    };
+  }, [bookId]);
 
   // Responsive PDF width
   const pdfBodyRef = useCallback(node => {

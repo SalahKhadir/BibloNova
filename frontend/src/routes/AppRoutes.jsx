@@ -11,6 +11,7 @@ import BookManagement from '../pages/admin/BookManagement';
 import UserManagement from '../pages/admin/UserManagement';
 import AiSettings from '../pages/admin/AiSettings';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
+import About from '../pages/About';
 
 const AppRoutes = () => {
   return (
@@ -18,7 +19,7 @@ const AppRoutes = () => {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Auth initialIsLogin={true} />} />
       <Route path="/register" element={<Auth initialIsLogin={false} />} />
-      <Route path="/about" element={<Home />} /> {/* Configured to Home as placeholder */}
+      <Route path="/about" element={<About />} />
       
       {/* Protected Routes for USER */}
       <Route 

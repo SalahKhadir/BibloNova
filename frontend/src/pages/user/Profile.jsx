@@ -112,14 +112,14 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#000000] flex items-center justify-center">
+      <div className="min-h-screen bg-[#1a0a0a] flex items-center justify-center">
         <div className="w-10 h-10 border-4 border-[#660810] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#000000] text-brand-stone font-sans selection:bg-[#660810] selection:text-white">
+    <div className="min-h-screen bg-[#1a0a0a] text-white font-sans selection:bg-red-900 selection:text-white">
       <Navbar />
       <Toaster position="top-right" toastOptions={{
         style: { background: '#270707', color: '#f1ebeb', border: '1px solid rgba(102,8,16,0.3)' }

@@ -8,4 +8,5 @@ import java.util.UUID;
 public class ReadingHistoryRequestDTO {
     private UUID bookId;
     private ReadingHistory.ReadingStatus status;
+    private Integer lastReadPage;
 }

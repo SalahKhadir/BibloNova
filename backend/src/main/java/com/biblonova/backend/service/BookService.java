@@ -78,15 +78,18 @@ public class BookService {
 
         Boolean isFavorite = false;
         com.biblonova.backend.entity.ReadingHistory.ReadingStatus readingStatus = null;
+        Integer lastReadPage = null;
 
         if (email != null) {
             java.util.Optional<com.biblonova.backend.entity.User> userOpt = userRepository.findByEmail(email);
             if (userOpt.isPresent()) {
                 UUID userId = userOpt.get().getId();
                 isFavorite = favoriteBookRepository.existsByUserIdAndBookId(userId, id);
-                readingStatus = readingHistoryRepository.findByUserIdAndBookId(userId, id)
-                        .map(com.biblonova.backend.entity.ReadingHistory::getStatus)
-                        .orElse(null);
+                java.util.Optional<com.biblonova.backend.entity.ReadingHistory> rhOpt = readingHistoryRepository.findByUserIdAndBookId(userId, id);
+                if (rhOpt.isPresent()) {
+                    readingStatus = rhOpt.get().getStatus();
+                    lastReadPage = rhOpt.get().getLastReadPage();
+                }
             }
         }
 
@@ -106,6 +109,7 @@ public class BookService {
                         .toList())
                 .isFavorite(isFavorite)
                 .readingStatus(readingStatus)
+                .lastReadPage(lastReadPage)
                 .build();
     }
 

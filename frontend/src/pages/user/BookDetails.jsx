@@ -47,6 +47,10 @@ const BookDetails = () => {
       try {
         const res = await api.get(`/books/${id}`);
         setBook(res.data);
+        const savedPage = res.data?.lastReadPage || res.data?.readingHistory?.lastReadPage;
+        if (savedPage) {
+          setCurrentPage(savedPage);
+        }
       } catch (error) {
         console.error('Error fetching book details:', error);
       } finally {
@@ -187,8 +191,8 @@ const BookDetails = () => {
                   pdfUrl={pdfUrl}
                   initialIsFavorite={book.isFavorite ?? false}
                   initialReadingStatus={book.readingStatus ?? null}
-                  onReadNow={() => { setCurrentPage(1); setReaderOpen(true); }}
-                  onPreview={() => { setCurrentPage(1); setPreviewOpen(true); }}
+                  onReadNow={() => { setReaderOpen(true); }}
+                  onPreview={() => { setPreviewOpen(true); }}
                   onDownload={handleDownload}
                 />
               </div>
@@ -236,7 +240,7 @@ const BookDetails = () => {
               <div className="w-full text-center py-6 border-t border-white/10 mt-2">
                 <p className="text-brand-stone/50 text-sm mb-3">Preview limited to {PREVIEW_PAGE_LIMIT} pages</p>
                 <button
-                  onClick={() => { setPreviewOpen(false); setCurrentPage(1); setReaderOpen(true); }}
+                  onClick={() => { setPreviewOpen(false); setReaderOpen(true); }}
                   className="bg-[#660810] hover:bg-[#7a0a13] text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition-all"
                 >
                   Read Full Book
@@ -249,6 +253,7 @@ const BookDetails = () => {
 
       {readerOpen && pdfUrl && (
         <BookReader
+          bookId={id}
           pdfUrl={pdfUrl}
           title={book.title}
           initialPage={currentPage}

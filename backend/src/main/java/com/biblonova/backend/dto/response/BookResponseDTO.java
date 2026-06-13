@@ -25,4 +25,5 @@ public class BookResponseDTO {
     private List<CategoryResponseDTO> categories;
     private Boolean isFavorite;
     private com.biblonova.backend.entity.ReadingHistory.ReadingStatus readingStatus;
+    private Integer lastReadPage;
 }

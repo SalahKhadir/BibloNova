@@ -94,7 +94,7 @@ const UserManagement = () => {
   });
 
   return (
-    <div className="min-h-screen bg-[#000000] text-brand-stone font-sans selection:bg-brand-deep-red selection:text-white">
+    <div className="min-h-screen bg-[#1a0a0a] text-white font-sans selection:bg-red-900 selection:text-white">
       <Navbar />
       <Toaster position="top-right" toastOptions={{
         style: { background: '#270707', color: '#f1ebeb', border: '1px solid rgba(102,8,16,0.3)' }

@@ -110,7 +110,7 @@ public class UserInteractionController {
             @AuthenticationPrincipal UserDetails userDetails) {
         List<ReadingHistory> historyList = userInteractionService.getUserReadingHistoryList(userDetails.getUsername());
         List<ReadingHistoryListResponseDTO> response = historyList.stream()
-                .map(h -> new ReadingHistoryListResponseDTO(h.getBook(), h.getStatus()))
+                .map(h -> new ReadingHistoryListResponseDTO(h.getBook(), h.getStatus(), h.getLastReadPage()))
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);
     }
@@ -120,15 +120,17 @@ public class UserInteractionController {
             @AuthenticationPrincipal UserDetails userDetails,
             @PathVariable UUID bookId) {
         ReadingHistory history = userInteractionService.getReadingHistory(userDetails.getUsername(), bookId);
-        ReadingHistory.ReadingStatus status = history != null ? history.getStatus() : null;
-        return ResponseEntity.ok(new ReadingHistoryStatusDTO(status));
+        if (history != null) {
+            return ResponseEntity.ok(new ReadingHistoryStatusDTO(history.getStatus(), history.getLastReadPage()));
+        }
+        return ResponseEntity.ok(new ReadingHistoryStatusDTO(null, null));
     }
 
     @PostMapping("/users/reading-history")
     public ResponseEntity<Void> updateReadingHistory(
             @AuthenticationPrincipal UserDetails userDetails,
             @RequestBody ReadingHistoryRequestDTO request) {
-        userInteractionService.updateReadingStatus(userDetails.getUsername(), request.getBookId(), request.getStatus());
+        userInteractionService.updateReadingStatus(userDetails.getUsername(), request.getBookId(), request.getStatus(), request.getLastReadPage());
         return ResponseEntity.ok().build();
     }
 

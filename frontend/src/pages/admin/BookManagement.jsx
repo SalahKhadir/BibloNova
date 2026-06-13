@@ -178,7 +178,7 @@ const BookManagement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#000000] text-brand-stone font-sans selection:bg-brand-deep-red selection:text-white">
+    <div className="min-h-screen bg-[#1a0a0a] text-white font-sans selection:bg-red-900 selection:text-white">
       <Navbar />
       <Toaster position="top-right" toastOptions={{
         style: {

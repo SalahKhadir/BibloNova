@@ -79,7 +79,7 @@ public class UserInteractionService {
         }
 
         @Transactional
-        public ReadingHistory updateReadingStatus(String email, UUID bookId, ReadingHistory.ReadingStatus status) {
+        public ReadingHistory updateReadingStatus(String email, UUID bookId, ReadingHistory.ReadingStatus status, Integer lastReadPage) {
                 User user = userRepository.findByEmail(email)
                                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
                 Book book = bookRepository.findById(bookId)
@@ -91,7 +91,12 @@ public class UserInteractionService {
                                                 .book(book)
                                                 .build());
 
-                history.setStatus(status);
+                if (status != null) {
+                    history.setStatus(status);
+                }
+                if (lastReadPage != null) {
+                    history.setLastReadPage(lastReadPage);
+                }
 
                 return readingHistoryRepository.save(history);
         }
