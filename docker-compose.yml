@@ -1,28 +1,6 @@
 version: "3.8"
 
 services:
-  mysql:
-    image: mysql:latest
-    container_name: biblonova-mysql
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: biblonova
-    command:
-      - "--character-set-server=utf8mb4"
-      - "--collation-server=utf8mb4_unicode_ci"
-    ports:
-      - "3307:3306"
-    volumes:
-      - mysql-data:/var/lib/mysql
-    networks:
-      - biblonova-network
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   backend:
     build:
       context: ./backend
@@ -31,16 +9,17 @@ services:
     restart: unless-stopped
     environment:
       SPRING_PROFILES_ACTIVE: prod
-      # Uses 'mysql' service name and internal port 3306
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/biblonova?createDatabaseIfNotExist=true
+      # Connect to host machine's local MySQL
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/biblonova?createDatabaseIfNotExist=true
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
       JWT_SECRET: 5367566B59703373367639792F423F4528482B4D6251655468576D5A713474
     ports:
       - "8080:8080"
-    depends_on:
-      mysql:
-        condition: service_healthy
+    volumes:
+      - ./backend/uploads:/app/uploads
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     networks:
       - biblonova-network
 
@@ -48,17 +27,23 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      target: dev
     container_name: biblonova-frontend
     restart: unless-stopped
     ports:
-      - "5173:80"
+      - "5173:5173"
+    command: npm run dev -- --host --mode docker
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       - backend
     networks:
       - biblonova-network
 
 volumes:
-  mysql-data:
   backend-uploads:
 
 networks:

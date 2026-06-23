@@ -1,18 +1,28 @@
-FROM node:24-alpine AS build
+FROM node:24-alpine AS base
 WORKDIR /app
-
-ARG VITE_MODE=docker
 
 COPY package*.json ./
 RUN npm ci
 
+# --- Development Stage ---
+FROM base AS dev
+# Copy the rest of the source code
+COPY . .
+# Start Vite dev server exposing all network interfaces
+CMD ["npm", "run", "dev", "--", "--host"]
+
+# --- Build Stage ---
+FROM base AS build
+ARG VITE_MODE=docker
 COPY . .
 RUN npm run build -- --mode $VITE_MODE
 
-FROM nginx:alpine
+# --- Production Stage ---
+FROM nginx:alpine AS prod
 RUN rm /etc/nginx/conf.d/default.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
+# The dist directory matches Vite's default build output
 COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 80
