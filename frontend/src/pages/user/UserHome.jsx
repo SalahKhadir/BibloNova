@@ -17,7 +17,7 @@ const UserHome = () => {
   useEffect(() => {
     const fetchBooks = async () => {
       try {
-        const res = await api.get('/books');
+        const res = await api.get('/books?size=1000');
         const booksData = Array.isArray(res.data) ? res.data : (res.data?.content || res.data?.books || res.data?.data || []);
         setBooks(Array.isArray(booksData) ? booksData : []);
       } catch (error) {

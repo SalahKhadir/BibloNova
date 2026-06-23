@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FiPlus } from 'react-icons/fi';
+import { FiPlus, FiSearch } from 'react-icons/fi';
 import toast, { Toaster } from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
 import Navbar from '../../components/layout/Navbar';
@@ -15,6 +15,10 @@ const BookManagement = () => {
   const [uploading, setUploading] = useState(false);
   const [isAddAuthorOpen, setIsAddAuthorOpen] = useState(false);
   const [editingBook, setEditingBook] = useState(null);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
 
   const { user } = useAuth();
 
@@ -36,16 +40,38 @@ const BookManagement = () => {
   const [availableAuthors, setAvailableAuthors] = useState([]);
 
   useEffect(() => {
-    fetchBooks();
     api.get('/authors').then(r => setAvailableAuthors(r.data)).catch(() => toast.error('Failed to load authors'));
     api.get('/categories').then(r => setAvailableCategories(r.data)).catch(() => toast.error('Failed to load categories'));
   }, []);
 
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedQuery(searchQuery);
+      if (currentPage !== 0) setCurrentPage(0); // Reset page when query changes
+    }, 400);
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    fetchBooks();
+  }, [currentPage, debouncedQuery]);
+
   const fetchBooks = async () => {
+    setLoading(true);
     try {
-      const response = await api.get('/books');
+      let response;
+      if (debouncedQuery.trim()) {
+        response = await api.get(`/books/admin/search?q=${encodeURIComponent(debouncedQuery)}`);
+      } else {
+        response = await api.get(`/books?page=${currentPage}&size=10`);
+      }
       const data = response.data;
-      setBooks(Array.isArray(data) ? data : Array.isArray(data?.content) ? data.content : Array.isArray(data?.data) ? data.data : []);
+      setBooks(Array.isArray(data?.content) ? data.content : Array.isArray(data) ? data : []);
+      if (data?.totalPages !== undefined) {
+        setTotalPages(data.totalPages);
+      } else {
+        setTotalPages(1);
+      }
     } catch (error) {
       toast.error('Failed to load books');
       console.error('Error fetching books:', error);
@@ -193,21 +219,69 @@ const BookManagement = () => {
             <h1 className="text-4xl font-extrabold text-white tracking-tight">Book Management</h1>
             <p className="text-brand-stone/70 mt-1">Manage library catalog, categories, and digital files</p>
           </div>
-          <button 
-            onClick={() => setIsModalOpen(true)}
-            className="flex items-center gap-2 bg-[#660810] hover:bg-[#660810]/80 text-white px-6 py-3 rounded-xl font-semibold transition-all shadow-[0_0_20px_rgba(102,8,16,0.4)]"
-          >
-            <FiPlus className="w-5 h-5" />
-            Add New Book
-          </button>
+          <div className="flex flex-col sm:flex-row items-center gap-4 w-full md:w-auto">
+            <div className="relative w-full sm:w-72">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <FiSearch className="h-4 w-4 text-brand-stone/50" />
+              </div>
+              <input
+                type="text"
+                placeholder="Search books..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="block w-full pl-10 pr-3 py-2.5 border border-white/10 rounded-xl leading-5 bg-[#111111] text-white placeholder-brand-stone/50 focus:outline-none focus:border-[#800020] focus:ring-1 focus:ring-[#800020] sm:text-sm transition-all shadow-[0_0_15px_rgba(0,0,0,0.5)]"
+              />
+            </div>
+            <button 
+              onClick={() => setIsModalOpen(true)}
+              className="flex items-center gap-2 bg-[#800020] hover:bg-[#b3002d] text-white px-6 py-2.5 rounded-xl font-semibold transition-all shadow-[0_0_20px_rgba(128,0,32,0.4)] whitespace-nowrap"
+            >
+              <FiPlus className="w-5 h-5" />
+              Add New Book
+            </button>
+          </div>
         </div>
 
-        <BookTable 
-          books={books} 
-          loading={loading} 
-          onEdit={handleEdit}
-          onDelete={handleDelete} 
-        />
+        {loading ? (
+          <div className="flex justify-center items-center py-20">
+            <div className="w-8 h-8 border-4 border-[#800020] border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : books.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-20 bg-[#111111] border border-white/10 rounded-xl shadow-[0_0_20px_rgba(0,0,0,0.5)]">
+            <FiSearch className="w-12 h-12 text-brand-stone/30 mb-4" />
+            <p className="text-brand-stone/60 font-medium">No books found matching your query.</p>
+          </div>
+        ) : (
+          <BookTable 
+            books={books} 
+            loading={loading} 
+            onEdit={handleEdit}
+            onDelete={handleDelete} 
+          />
+        )}
+
+        {/* Pagination Controls */}
+        {!loading && totalPages > 1 && (
+          <div className="flex justify-between items-center mt-8 bg-[#111111] border border-white/10 px-6 py-4 rounded-xl shadow-[0_0_20px_rgba(0,0,0,0.5)]">
+            <button
+              onClick={() => setCurrentPage(p => Math.max(0, p - 1))}
+              disabled={currentPage === 0}
+              className="px-5 py-2 bg-[#1a0a0a] border border-white/10 rounded-lg text-sm font-semibold text-brand-stone hover:text-white hover:border-white/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-95"
+            >
+              Previous
+            </button>
+            <span className="text-sm font-medium text-brand-stone/80 tracking-wide">
+              Page <strong className="text-white">{currentPage + 1}</strong> of {totalPages}
+            </span>
+            <button
+              onClick={() => setCurrentPage(p => Math.min(totalPages - 1, p + 1))}
+              disabled={currentPage >= totalPages - 1}
+              className="px-5 py-2 bg-[#1a0a0a] border border-white/10 rounded-lg text-sm font-semibold text-brand-stone hover:text-white hover:border-white/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-95"
+            >
+              Next
+            </button>
+          </div>
+        )}
       </div>
 
       <AddBookModal 

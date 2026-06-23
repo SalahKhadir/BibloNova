@@ -150,4 +150,32 @@ public class BookService {
     public void deleteBook(UUID id) {
         bookRepository.deleteById(id);
     }
+
+    public List<BookResponseDTO> searchBooksForAdmin(String query) {
+        List<Book> books;
+        if (query == null || query.trim().isEmpty()) {
+            books = bookRepository.findAll();
+        } else {
+            books = bookRepository.searchAdminBooks(query.trim());
+        }
+
+        return books.stream().map(book -> BookResponseDTO.builder()
+                .id(book.getId())
+                .title(book.getTitle())
+                .description(book.getDescription())
+                .isbn(book.getIsbn())
+                .publicationDate(book.getPublicationDate())
+                .pdfUrl(book.getPdfUrl())
+                .coverImageUrl(book.getCoverImageUrl())
+                .authors(book.getAuthors().stream()
+                        .map(author -> new AuthorResponseDTO(author.getId(), author.getFullName()))
+                        .toList())
+                .categories(book.getCategories().stream()
+                        .map(category -> new CategoryResponseDTO(category.getId(), category.getName()))
+                        .toList())
+                .isFavorite(false)
+                .readingStatus(null)
+                .lastReadPage(null)
+                .build()).toList();
+    }
 }
